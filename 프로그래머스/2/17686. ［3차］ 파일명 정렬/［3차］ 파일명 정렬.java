@@ -7,60 +7,75 @@ class Solution {
         file[] arr = new file[files.length];
         
         for(int i=0; i<files.length; i++){
-            arr[i] = new file(i, "", 0);
-            seperate(arr[i], files[i], i);
+            arr[i] = new file(files[i], i);
         }
         
         Arrays.sort(arr);
         
         for(int i=0; i<arr.length; i++){
-            answer[i] = files[arr[i].no];
+            answer[i] = arr[i].original;
         }
         
         return answer;
     }
-    
-    public void seperate(file f, String name, int idx){
-    int n = name.length();
-    int i = 0;
-
-    // HEAD: 첫 숫자 나오기 전까지 전부(공백/특수문자 포함)
-    while (i < n && !Character.isDigit(name.charAt(i))) i++;
-    String head = name.substring(0, i);
-
-    // NUMBER: 연속된 숫자 최대 5자리
-    int j = i;
-    int cnt = 0;
-    while (j < n && Character.isDigit(name.charAt(j)) && cnt < 5) {
-        j++;
-        cnt++;
-    }
-
-    f.head = head;
-    f.num = Integer.parseInt(name.substring(i, j));
-    f.no = idx;
-}
-
 }
 
 class file implements Comparable<file>{
-    int no;
+    String original;
     String head;
-    int num;
+    int number;
+    String tail;
+    int no;
     
-    public file(int no, String head, int num){
+    public file(String original, int no){
+        String[] split = seperate(original);
+        this.original = original;
+        this.head = split[0].toUpperCase();
+        this.number = Integer.parseInt(split[1]);
+        this.tail = split[2];
         this.no = no;
-        this.head = head;
-        this.num = num;
+    }
+    
+    public String[] seperate(String original){
+        boolean[] arr = new boolean[original.length()];
+        for(int i=0; i<arr.length; i++){
+            if(Character.isDigit(original.charAt(i))){
+                arr[i] = true;
+            }else{
+                arr[i] = false;
+            }
+        }
+        int idx1 = -1, idx2 = -1;
+        for(int i=0; i<arr.length; i++){
+            if(arr[i]){
+                idx1 = i;
+                break;
+            }
+        }
+        for(int i=idx1+1; i<arr.length; i++){
+            if(!arr[i]){
+                idx2 = i;
+                break;
+            }
+        }
+        
+        if(idx2==-1){
+            idx2 = arr.length;
+        }
+        String[] ans = new String[3];
+        ans[0] = original.substring(0,idx1);
+        ans[1] = original.substring(idx1, idx2);
+        ans[2] = original.substring(idx2);
+        return ans;
     }
     
     public int compareTo(file o){
-        if(!this.head.toUpperCase().equals(o.head.toUpperCase())){
-            return this.head.compareToIgnoreCase(o.head);
+        if(!this.head.equals(o.head)){
+            return this.head.compareTo(o.head);
         }
-        if(this.num != o.num){
-            return Integer.compare(this.num, o.num);
+        if(this.number != o.number){
+            return Integer.compare(this.number, o.number);
         }
-        return Integer.compare(this.no, o.no); 
+        return Integer.compare(this.no, o.no);
     }
 }
